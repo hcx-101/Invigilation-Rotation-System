@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Flask
+instance/
+
+# Project specific (keep data.json tracked but ignore uploads)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Claude Code local settings
+.claude/
+
+# Reference materials (not part of deliverable)
+监考轮排系统-期末大作业.docx
+附件1.四六级监考人员信息表.xls
+附件2.学员信息导入.xlsx
+面向数据科学的编程语言项目说明书模板.doc

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>监考轮排系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="header">
+        <div class="header-left">
+            <h1>📋 监考轮排系统</h1>
+            <span class="subtitle">计算机与信息工程学院</span>
+        </div>
+        <nav class="header-nav" id="headerNav">
+            <button class="nav-btn active" data-page="dashboard">📊 首页概览</button>
+            <button class="nav-btn" data-page="teachers">👨‍🏫 教师管理</button>
+            <button class="nav-btn" data-page="exams">📝 考试类型</button>
+            <button class="nav-btn" data-page="schedule">🔄 智能排考</button>
+            <button class="nav-btn" data-page="history">📜 历史记录</button>
+        </nav>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 首页概览 -->
+        <section id="page-dashboard" class="page active">
+            <div class="stats-grid">
+                <div class="stat-card" id="statTeachers">
+                    <div class="stat-icon">👨‍🏫</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="statTeacherCount">0</div>
+                        <div class="stat-label">教师总数</div>
+                    </div>
+                </div>
+                <div class="stat-card" id="statExams">
+                    <div class="stat-icon">📝</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="statExamCount">0</div>
+                        <div class="stat-label">考试类型</div>
+                    </div>
+                </div>
+                <div class="stat-card" id="statHistory">
+                    <div class="stat-icon">📜</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="statHistoryCount">0</div>
+                        <div class="stat-label">排考记录</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">📌 各考试类型轮排进度</div>
+                <div class="card-body" id="rollProgressTable"></div>
+            </div>
+        </section>
+
+        <!-- 教师管理 -->
+        <section id="page-teachers" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <span>👨‍🏫 监考教师列表</span>
+                    <button class="btn btn-primary" onclick="showTeacherModal()">+ 新增教师</button>
+                </div>
+                <div class="filter-bar">
+                    <input type="text" id="filterTeacherName" placeholder="按姓名筛选" oninput="loadTeachers()">
+                    <select id="filterTeacherDepartment" onchange="loadTeachers()">
+                        <option value="">全部院系</option>
+                    </select>
+                    <select id="filterTeacherGender" onchange="loadTeachers()">
+                        <option value="">全部性别</option>
+                        <option value="男">男</option>
+                        <option value="女">女</option>
+                    </select>
+                    <button class="btn btn-outline" onclick="resetTeacherFilter()">重置</button>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>照片</th><th>姓名</th><th>性别</th><th>手机号</th>
+                                    <th>工号</th><th>身份证号</th><th>院系</th><th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacherTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 考试类型管理 -->
+        <section id="page-exams" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <span>📝 考试类型管理</span>
+                    <button class="btn btn-primary" onclick="showExamModal()">+ 新增考试类型</button>
+                </div>
+                <div class="card-body">
+                    <table>
+                        <thead><tr><th>ID</th><th>考试名称</th><th>编码</th><th>当前轮排位置</th><th>操作</th></tr></thead>
+                        <tbody id="examTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 智能排考 -->
+        <section id="page-schedule" class="page">
+            <div class="card">
+                <div class="card-header">🔄 创建监考排考</div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>选择考试类型</label>
+                            <select id="scheduleExamType"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>本次需要监考人数</label>
+                            <input type="number" id="scheduleCount" min="1" value="1" placeholder="请输入人数">
+                        </div>
+                        <div class="form-group" style="align-self: flex-end;">
+                            <button class="btn btn-primary" onclick="generateCandidates()">生成候选名单</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card" id="candidateCard" style="display:none;">
+                <div class="card-header">
+                    <span>📋 候选监考名单</span>
+                    <span style="font-size:14px;color:#666;" id="candidateInfo"></span>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr><th>序号</th><th>教师</th><th>性别</th><th>院系</th>
+                                    <th>手机号</th><th>请假处理</th><th>状态</th></tr>
+                            </thead>
+                            <tbody id="candidateTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="action-bar" style="margin-top:16px;">
+                        <button class="btn btn-success" onclick="confirmSchedule()">✅ 确认排考名单</button>
+                        <button class="btn btn-outline" onclick="document.getElementById('candidateCard').style.display='none'">取消</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 历史记录 -->
+        <section id="page-history" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <span>📜 排考历史记录</span>
+                    <select id="historyExamFilter" onchange="loadHistory()" style="width:200px;">
+                        <option value="">全部考试类型</option>
+                    </select>
+                </div>
+                <div class="card-body" id="historyList"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 教师编辑弹窗 -->
+    <div class="modal" id="teacherModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="teacherModalTitle">新增教师</h3>
+                <button class="modal-close" onclick="closeModal('teacherModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="teacherForm">
+                    <input type="hidden" id="teacherId">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>姓名 <span style="color:red;">*</span></label>
+                            <input type="text" id="teacherName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>性别</label>
+                            <select id="teacherGender"><option value="男">男</option><option value="女">女</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label>手机号</label>
+                            <input type="text" id="teacherPhone">
+                        </div>
+                        <div class="form-group">
+                            <label>工号</label>
+                            <input type="text" id="teacherJobNum">
+                        </div>
+                        <div class="form-group">
+                            <label>身份证号 <span style="color:red;">*</span></label>
+                            <input type="text" id="teacherIdCard" required>
+                        </div>
+                        <div class="form-group">
+                            <label>所属院系</label>
+                            <input type="text" id="teacherDepartment" placeholder="如：计算机与信息工程学院">
+                        </div>
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label>一寸证件照片</label>
+                            <div class="photo-upload">
+                                <input type="file" id="teacherPhoto" accept="image/*" onchange="previewPhoto(this)">
+                                <div class="photo-preview" id="photoPreview">
+                                    <span>点击上传照片</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveTeacher()">保存</button>
+                <button class="btn btn-outline" onclick="closeModal('teacherModal')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 考试类型编辑弹窗 -->
+    <div class="modal" id="examModal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3 id="examModalTitle">新增考试类型</h3>
+                <button class="modal-close" onclick="closeModal('examModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="examForm">
+                    <input type="hidden" id="examId">
+                    <div class="form-group">
+                        <label>考试名称 <span style="color:red;">*</span></label>
+                        <input type="text" id="examName" required placeholder="如：全国大学四六级考试">
+                    </div>
+                    <div class="form-group">
+                        <label>考试编码</label>
+                        <input type="text" id="examCode" placeholder="如：CET">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveExam()">保存</button>
+                <button class="btn btn-outline" onclick="closeModal('examModal')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 请假处理弹窗 -->
+    <div class="modal" id="leaveModal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3>处理请假</h3>
+                <button class="modal-close" onclick="closeModal('leaveModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>教师：<strong id="leaveTeacherName"></strong></label>
+                </div>
+                <div class="form-group">
+                    <label>请假类型</label>
+                    <select id="leaveType" onchange="onLeaveTypeChange()">
+                        <option value="">请选择</option>
+                        <option value="personal">私事请假（自行联系替换人）</option>
+                        <option value="official">公事/提前报备请假（跳过）</option>
+                    </select>
+                </div>
+                <div class="form-group" id="replaceGroup" style="display:none;">
+                    <label>替换教师</label>
+                    <select id="replaceTeacher"></select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="applyLeave()">确定</button>
+                <button class="btn btn-outline" onclick="closeModal('leaveModal')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast提示 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
