@@ -20,6 +20,11 @@
             <button class="nav-btn" data-page="schedule">排考</button>
             <button class="nav-btn" data-page="history">历史记录</button>
         </nav>
+        <div class="header-right">
+            <button class="theme-toggle" onclick="toggleDarkMode()" title="切换暗色模式">
+                <span class="theme-icon" id="themeIcon">◐</span>
+            </button>
+        </div>
     </header>
 
     <!-- 主内容区 -->
@@ -52,6 +57,22 @@
             <div class="card">
                 <div class="card-header">轮排进度</div>
                 <div class="card-body" id="rollProgressTable"></div>
+            </div>
+            <div class="card" id="teacherStatsCard">
+                <div class="card-header">
+                    <span>教师监考统计</span>
+                    <span style="font-size:12px;color:#888;font-weight:400;">按累计次数降序</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr><th>排名</th><th>姓名</th><th>院系</th><th>累计监考</th><th>被替换</th><th>跳过</th><th>最近一次</th></tr>
+                            </thead>
+                            <tbody id="teacherStatsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </section>
 

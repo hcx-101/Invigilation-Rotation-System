@@ -119,9 +119,48 @@
     }
   ],
   "current_roll": {
-    "1": 0,
+    "1": 5,
     "2": 0,
     "3": 0
   },
-  "history": []
+  "history": [
+    {
+      "id": 1,
+      "exam_type_id": "1",
+      "exam_name": "全国大学四六级考试",
+      "create_time": "2026-06-12 11:06:55",
+      "schedule": [
+        {
+          "original_id": 1,
+          "actual_id": 1,
+          "actual_name": "白居易",
+          "note": "正常排考"
+        },
+        {
+          "original_id": 2,
+          "actual_id": 2,
+          "actual_name": "杜甫",
+          "note": "正常排考"
+        },
+        {
+          "original_id": 3,
+          "actual_id": 3,
+          "actual_name": "杜牧",
+          "note": "正常排考"
+        },
+        {
+          "original_id": 4,
+          "actual_id": 4,
+          "actual_name": "李白",
+          "note": "正常排考"
+        },
+        {
+          "original_id": 5,
+          "actual_id": 5,
+          "actual_name": "李清照",
+          "note": "正常排考"
+        }
+      ]
+    }
+  ]
 }

@@ -220,3 +220,47 @@ tr:hover td { background: #f8fafc; }
 
 /* Tabs in history */
 .export-btn-group { display: flex; gap: 4px; flex-wrap: wrap; }
+
+/* Theme toggle */
+.header-right { display: flex; align-items: center; }
+.theme-toggle {
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
+    color: white;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+}
+.theme-toggle:hover { background: rgba(255,255,255,.2); }
+
+/* Dark mode */
+html.dark {
+    --bg: #0f172a;
+    --card-bg: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,.3);
+    --shadow-md: 0 4px 6px rgba(0,0,0,.4);
+}
+html.dark th { background: #1a2332; }
+html.dark tr:hover td { background: #1a2332; }
+html.dark .form-group input,
+html.dark .form-group select,
+html.dark .filter-bar input,
+html.dark .filter-bar select { background: #0f172a; color: var(--text); border-color: var(--border); }
+html.dark .btn-outline { background: var(--card-bg); color: var(--text); }
+html.dark .btn-outline:hover { background: #334155; }
+html.dark .modal-content,
+html.dark .modal-header,
+html.dark .modal-body,
+html.dark .modal-footer { background: var(--card-bg); color: var(--text); border-color: var(--border); }
+html.dark .badge-pending { background: #334155; color: #94a3b8; }
+html.dark .badge-normal { background: #064e3b; color: #6ee7b7; }
+html.dark .badge-personal { background: #78350f; color: #fcd34d; }
+html.dark .badge-official { background: #1e3a5f; color: #93c5fd; }
+html.dark .progress-bar { background: #334155; }
+html.dark .history-card { border-color: var(--border); }

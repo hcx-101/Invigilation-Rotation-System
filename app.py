@@ -605,6 +605,154 @@ def _build_student_workbook(data, history):
     return wb
 
 
+# 教师监考统计
+
+
+@app.route('/api/teacher-stats', methods=['GET'])
+def get_teacher_stats():
+    data = load_data()
+    teachers = data.get('teachers', [])
+    history = data.get('history', [])
+
+    stats = {}
+    for t in teachers:
+        stats[t['id']] = {
+            'id': t['id'],
+            'name': t['name'],
+            'department': t.get('department', ''),
+            'total': 0,
+            'replaced': 0,    # 私事请假被人替的次数
+            'skipped': 0,     # 公事跳过的次数
+            'last_date': '',  # 最近一次监考时间
+        }
+
+    for h in history:
+        for s in h.get('schedule', []):
+            oid = s.get('original_id')
+            aid = s.get('actual_id')
+            note = s.get('note', '')
+            date = h.get('create_time', '')
+
+            # 原教师（被安排到的）
+            if oid and oid in stats:
+                stats[oid]['total'] += 1
+                if '私事' in note and oid != aid:
+                    stats[oid]['replaced'] += 1
+                if '公事' in note or '跳过' in note:
+                    stats[oid]['skipped'] += 1
+
+            # 替换教师（实际去监考的）
+            if aid and aid in stats and aid != oid:
+                stats[aid]['total'] += 1
+                if date and (not stats[aid]['last_date'] or date > stats[aid]['last_date']):
+                    stats[aid]['last_date'] = date
+
+            # 更新最近监考时间
+            if oid and oid in stats and date:
+                if not stats[oid]['last_date'] or date > stats[oid]['last_date']:
+                    stats[oid]['last_date'] = date
+
+    result = sorted(stats.values(), key=lambda x: x['total'], reverse=True)
+    return jsonify(result)
+
+
+# 排考通知单
+
+
+@app.route('/api/export/notice/<int:history_id>', methods=['GET'])
+def export_notice(history_id):
+    # 导出教师个人监考通知单
+    data = load_data()
+    history = next((h for h in data.get('history', []) if h.get('id') == history_id), None)
+    if not history:
+        return jsonify({'error': '记录不存在'}), 404
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = '排考通知单'
+
+    # 样式
+    title_font = Font(name='宋体', size=18, bold=True)
+    subtitle_font = Font(name='宋体', size=12, bold=True)
+    normal_font = Font(name='宋体', size=12)
+    small_font = Font(name='宋体', size=10)
+    center_align = Alignment(horizontal='center', vertical='center')
+    left_align = Alignment(horizontal='left', vertical='center', wrap_text=True)
+    thin_border = Border(
+        left=Side(style='thin'), right=Side(style='thin'),
+        top=Side(style='thin'), bottom=Side(style='thin'),
+    )
+
+    exam_name = history.get('exam_name', '')
+    create_time = history.get('create_time', '')
+
+    for i, s in enumerate(history['schedule']):
+        if i > 0:
+            # 每个教师通知单之间加分隔
+            pass  # 每条通知单独一页
+
+        teacher = next(
+            (t for t in data.get('teachers', []) if t.get('id') == s.get('actual_id')),
+            None,
+        )
+        if not teacher:
+            continue
+
+        r = i * 14 + 1
+
+        # 标题
+        ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=4)
+        c = ws.cell(row=r, column=1, value='监考安排通知单')
+        c.font = title_font
+        c.alignment = center_align
+        r += 2
+
+        # 考试信息
+        info = [
+            ('考试名称：', exam_name),
+            ('排考时间：', create_time),
+            ('监考教师：', teacher.get('name', '')),
+            ('性    别：', teacher.get('gender', '')),
+            ('所属院系：', teacher.get('department', '')),
+            ('手机号码：', teacher.get('phone', '')),
+            ('备    注：', s.get('note', '')),
+        ]
+        for label, value in info:
+            ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=4)
+            c = ws.cell(row=r, column=1, value=f'{label}    {value}')
+            c.font = normal_font
+            c.alignment = left_align
+            r += 1
+
+        r += 1
+        # 提示语
+        ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=4)
+        c = ws.cell(row=r, column=1, value='请按时到达指定考场，携带本人身份证件。如有变动请提前联系教务办公室。')
+        c.font = small_font
+        c.alignment = center_align
+
+        # 虚线分隔
+        r += 2
+        ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=4)
+        c = ws.cell(row=r, column=1, value='- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -')
+        c.font = Font(name='宋体', size=8, color='999999')
+        c.alignment = center_align
+
+    # 列宽
+    ws.column_dimensions['A'].width = 20
+    ws.column_dimensions['B'].width = 20
+    ws.column_dimensions['C'].width = 20
+    ws.column_dimensions['D'].width = 20
+
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+    return send_file(output,
+                     mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                     as_attachment=True,
+                     download_name=f'{exam_name}_排考通知单.xlsx')
+
+
 # 获取院系列表
 
 

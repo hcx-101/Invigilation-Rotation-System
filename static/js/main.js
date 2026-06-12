@@ -38,11 +38,12 @@ function closeModal(id) { document.getElementById(id).classList.remove('show'); 
 // 首页
 async function loadDashboard() {
     try {
-        const [teachers, exams, history, positions] = await Promise.all([
+        const [teachers, exams, history, positions, stats] = await Promise.all([
             fetch(API + '/teachers').then(r => r.json()),
             fetch(API + '/exams').then(r => r.json()),
             fetch(API + '/schedule/history').then(r => r.json()),
             fetch(API + '/roll-position').then(r => r.json()),
+            fetch(API + '/teacher-stats').then(r => r.json()),
         ]);
         document.getElementById('statTeacherCount').textContent = teachers.length;
         document.getElementById('statExamCount').textContent = exams.length;
@@ -52,24 +53,41 @@ async function loadDashboard() {
         const container = document.getElementById('rollProgressTable');
         if (positions.length === 0) {
             container.innerHTML = '<div class="empty-state"><div class="empty-icon"></div>暂无数据</div>';
-            return;
+        } else {
+            let html = '<table><thead><tr><th>考试名称</th><th>当前轮排位置</th><th>教师总数</th><th>进度</th></tr></thead><tbody>';
+            positions.forEach(p => {
+                const pct = p.total_teachers > 0 ? Math.round(p.current_position / p.total_teachers * 100) : 0;
+                html += `<tr>
+                    <td>${esc(p.exam_name)}</td>
+                    <td>第 ${p.current_position + 1} 位</td>
+                    <td>${p.total_teachers}</td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+                            <span style="font-size:12px;color:#64748b;">${pct}%</span>
+                        </div>
+                    </td></tr>`;
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
         }
-        let html = '<table><thead><tr><th>考试名称</th><th>当前轮排位置</th><th>教师总数</th><th>进度</th></tr></thead><tbody>';
-        positions.forEach(p => {
-            const pct = p.total_teachers > 0 ? Math.round(p.current_position / p.total_teachers * 100) : 0;
-            html += `<tr>
-                <td>${esc(p.exam_name)}</td>
-                <td>第 ${p.current_position + 1} 位</td>
-                <td>${p.total_teachers}</td>
-                <td>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-                        <span style="font-size:12px;color:#64748b;">${pct}%</span>
-                    </div>
-                </td></tr>`;
-        });
-        html += '</tbody></table>';
-        container.innerHTML = html;
+
+        // 教师监考统计
+        const statsBody = document.getElementById('teacherStatsBody');
+        if (stats.length === 0) {
+            statsBody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;">暂无排考数据</td></tr>';
+        } else {
+            statsBody.innerHTML = stats.map((s, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${esc(s.name)}</td>
+                    <td>${esc(s.department || '-')}</td>
+                    <td>${s.total} 次</td>
+                    <td>${s.replaced || 0}</td>
+                    <td>${s.skipped || 0}</td>
+                    <td style="font-size:13px;">${s.last_date ? s.last_date.slice(0,10) : '-'}</td>
+                </tr>`).join('');
+        }
     } catch (e) {
         console.error(e);
     }
@@ -532,6 +550,7 @@ async function loadHistory() {
                     <button class="btn btn-outline btn-sm" onclick="exportInvigilation(${h.id})">导出监考名单</button>
                     <button class="btn btn-outline btn-sm" onclick="exportStudentInfo(${h.id})">导出学员信息</button>
                     <button class="btn btn-outline btn-sm" onclick="exportPhotos(${h.id})">导出照片</button>
+                    <button class="btn btn-outline btn-sm" onclick="exportNotice(${h.id})">通知单</button>
                     <button class="btn btn-primary btn-sm" onclick="exportAll(${h.id})">一键导出</button>
                 </div>
             </div>`).join('');
@@ -547,9 +566,35 @@ function exportStudentInfo(historyId) {
 function exportPhotos(historyId) {
     window.open(API + '/export/photos/' + historyId, '_blank');
 }
+function exportNotice(historyId) {
+    window.open(API + '/export/notice/' + historyId, '_blank');
+}
 function exportAll(historyId) {
     window.open(API + '/export/all/' + historyId, '_blank');
 }
+
+// 暗色模式
+function toggleDarkMode() {
+    const html = document.documentElement;
+    const icon = document.getElementById('themeIcon');
+    if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        icon.textContent = '◐';
+        localStorage.setItem('theme', 'light');
+    } else {
+        html.classList.add('dark');
+        icon.textContent = '◑';
+        localStorage.setItem('theme', 'dark');
+    }
+}
+
+// 启动时恢复主题
+(function() {
+    if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('themeIcon').textContent = '◑';
+    }
+})();
 
 // 工具函数
 function esc(str) {
