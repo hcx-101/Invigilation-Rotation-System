@@ -10,15 +10,15 @@
     <!-- 顶部导航 -->
     <header class="header">
         <div class="header-left">
-            <h1>📋 监考轮排系统</h1>
+            <h1>监考轮排系统</h1>
             <span class="subtitle">计算机与信息工程学院</span>
         </div>
         <nav class="header-nav" id="headerNav">
-            <button class="nav-btn active" data-page="dashboard">📊 首页概览</button>
-            <button class="nav-btn" data-page="teachers">👨‍🏫 教师管理</button>
-            <button class="nav-btn" data-page="exams">📝 考试类型</button>
-            <button class="nav-btn" data-page="schedule">🔄 智能排考</button>
-            <button class="nav-btn" data-page="history">📜 历史记录</button>
+            <button class="nav-btn active" data-page="dashboard">首页</button>
+            <button class="nav-btn" data-page="teachers">教师管理</button>
+            <button class="nav-btn" data-page="exams">考试类型</button>
+            <button class="nav-btn" data-page="schedule">排考</button>
+            <button class="nav-btn" data-page="history">历史记录</button>
         </nav>
     </header>
 
@@ -28,21 +28,21 @@
         <section id="page-dashboard" class="page active">
             <div class="stats-grid">
                 <div class="stat-card" id="statTeachers">
-                    <div class="stat-icon">👨‍🏫</div>
+                    <div class="stat-icon"></div>
                     <div class="stat-info">
                         <div class="stat-value" id="statTeacherCount">0</div>
                         <div class="stat-label">教师总数</div>
                     </div>
                 </div>
                 <div class="stat-card" id="statExams">
-                    <div class="stat-icon">📝</div>
+                    <div class="stat-icon"></div>
                     <div class="stat-info">
                         <div class="stat-value" id="statExamCount">0</div>
                         <div class="stat-label">考试类型</div>
                     </div>
                 </div>
                 <div class="stat-card" id="statHistory">
-                    <div class="stat-icon">📜</div>
+                    <div class="stat-icon"></div>
                     <div class="stat-info">
                         <div class="stat-value" id="statHistoryCount">0</div>
                         <div class="stat-label">排考记录</div>
@@ -50,7 +50,7 @@
                 </div>
             </div>
             <div class="card">
-                <div class="card-header">📌 各考试类型轮排进度</div>
+                <div class="card-header">轮排进度</div>
                 <div class="card-body" id="rollProgressTable"></div>
             </div>
         </section>
@@ -59,8 +59,8 @@
         <section id="page-teachers" class="page">
             <div class="card">
                 <div class="card-header">
-                    <span>👨‍🏫 监考教师列表</span>
-                    <button class="btn btn-primary" onclick="showTeacherModal()">+ 新增教师</button>
+                    <span>教师列表</span>
+                    <button class="btn btn-primary" onclick="showTeacherModal()">新增教师</button>
                 </div>
                 <div class="filter-bar">
                     <input type="text" id="filterTeacherName" placeholder="按姓名筛选" oninput="loadTeachers()">
@@ -94,8 +94,8 @@
         <section id="page-exams" class="page">
             <div class="card">
                 <div class="card-header">
-                    <span>📝 考试类型管理</span>
-                    <button class="btn btn-primary" onclick="showExamModal()">+ 新增考试类型</button>
+                    <span>考试类型管理</span>
+                    <button class="btn btn-primary" onclick="showExamModal()">新增考试类型</button>
                 </div>
                 <div class="card-body">
                     <table>
@@ -109,7 +109,7 @@
         <!-- 智能排考 -->
         <section id="page-schedule" class="page">
             <div class="card">
-                <div class="card-header">🔄 创建监考排考</div>
+                <div class="card-header">创建排考</div>
                 <div class="card-body">
                     <div class="form-row">
                         <div class="form-group">
@@ -128,7 +128,7 @@
             </div>
             <div class="card" id="candidateCard" style="display:none;">
                 <div class="card-header">
-                    <span>📋 候选监考名单</span>
+                    <span>候选名单</span>
                     <span style="font-size:14px;color:#666;" id="candidateInfo"></span>
                 </div>
                 <div class="card-body">
@@ -142,7 +142,7 @@
                         </table>
                     </div>
                     <div class="action-bar" style="margin-top:16px;">
-                        <button class="btn btn-success" onclick="confirmSchedule()">✅ 确认排考名单</button>
+                        <button class="btn btn-success" onclick="confirmSchedule()">确认排考名单</button>
                         <button class="btn btn-outline" onclick="document.getElementById('candidateCard').style.display='none'">取消</button>
                     </div>
                 </div>
@@ -153,7 +153,7 @@
         <section id="page-history" class="page">
             <div class="card">
                 <div class="card-header">
-                    <span>📜 排考历史记录</span>
+                    <span>历史记录</span>
                     <select id="historyExamFilter" onchange="loadHistory()" style="width:200px;">
                         <option value="">全部考试类型</option>
                     </select>

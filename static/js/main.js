@@ -1,14 +1,11 @@
-/**
- * 监考轮排系统 - 前端交互逻辑
- */
 const API = '/api';
 
-// ── 全局状态 ──────────────────────────────────────────
+// 全局状态
 let currentCandidates = [];
 let currentExamTypeId = null;
 let currentLeaveIndex = -1;
 
-// ── 页面导航 ──────────────────────────────────────────
+// 页面导航
 document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -24,7 +21,7 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
     });
 });
 
-// ── Toast ─────────────────────────────────────────────
+// Toast 提示
 function toast(msg, type = 'info') {
     const container = document.getElementById('toastContainer');
     const el = document.createElement('div');
@@ -34,11 +31,11 @@ function toast(msg, type = 'info') {
     setTimeout(() => el.remove(), 3000);
 }
 
-// ── Modal helpers ─────────────────────────────────────
+// 弹窗辅助
 function openModal(id) { document.getElementById(id).classList.add('show'); }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
-// ── Dashboard ─────────────────────────────────────────
+// 首页
 async function loadDashboard() {
     try {
         const [teachers, exams, history, positions] = await Promise.all([
@@ -54,7 +51,7 @@ async function loadDashboard() {
         // 轮排进度表
         const container = document.getElementById('rollProgressTable');
         if (positions.length === 0) {
-            container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div>暂无数据</div>';
+            container.innerHTML = '<div class="empty-state"><div class="empty-icon"></div>暂无数据</div>';
             return;
         }
         let html = '<table><thead><tr><th>考试名称</th><th>当前轮排位置</th><th>教师总数</th><th>进度</th></tr></thead><tbody>';
@@ -78,7 +75,7 @@ async function loadDashboard() {
     }
 }
 
-// ── 教师管理 ──────────────────────────────────────────
+// 教师管理
 async function loadTeachers() {
     try {
         const name = document.getElementById('filterTeacherName').value;
@@ -225,7 +222,7 @@ function previewPhoto(input) {
     reader.readAsDataURL(file);
 }
 
-// ── 考试类型管理 ──────────────────────────────────────
+// 考试类型管理
 async function loadExams() {
     try {
         const [examsRes, positionsRes] = await Promise.all([
@@ -310,7 +307,7 @@ async function deleteExam(id, name) {
     } catch (e) { toast('删除失败', 'error'); }
 }
 
-// ── 智能排考 ──────────────────────────────────────────
+// 排考
 async function loadExamTypesForSelect() {
     try {
         const res = await fetch(API + '/exams');
@@ -492,7 +489,7 @@ async function confirmSchedule() {
     } catch (e) { toast('网络错误', 'error'); }
 }
 
-// ── 历史记录 ──────────────────────────────────────────
+// 历史记录
 async function loadHistory() {
     try {
         const examTypeId = document.getElementById('historyExamFilter').value;
@@ -513,13 +510,13 @@ async function loadHistory() {
 
         const container = document.getElementById('historyList');
         if (history.length === 0) {
-            container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div>暂无排考记录</div>';
+            container.innerHTML = '<div class="empty-state"><div class="empty-icon"></div>暂无排考记录</div>';
             return;
         }
         container.innerHTML = history.map(h => `
             <div class="history-card">
                 <div class="history-card-header">
-                    <span class="history-card-title">📋 ${esc(h.exam_name)}</span>
+                    <span class="history-card-title">${esc(h.exam_name)}</span>
                     <span class="history-card-time">${esc(h.create_time)}</span>
                 </div>
                 <div style="margin-bottom:8px;font-size:13px;color:#64748b;">
@@ -532,10 +529,10 @@ async function loadHistory() {
                     公事跳过：${h.schedule.filter(s => s.note.includes('公事')).length} 人
                 </div>
                 <div class="history-card-actions export-btn-group">
-                    <button class="btn btn-outline btn-sm" onclick="exportInvigilation(${h.id})">📋 导出监考名单</button>
-                    <button class="btn btn-outline btn-sm" onclick="exportStudentInfo(${h.id})">📝 导出学员信息</button>
-                    <button class="btn btn-outline btn-sm" onclick="exportPhotos(${h.id})">📷 导出照片ZIP</button>
-                    <button class="btn btn-primary btn-sm" onclick="exportAll(${h.id})">📦 一键导出全套</button>
+                    <button class="btn btn-outline btn-sm" onclick="exportInvigilation(${h.id})">导出监考名单</button>
+                    <button class="btn btn-outline btn-sm" onclick="exportStudentInfo(${h.id})">导出学员信息</button>
+                    <button class="btn btn-outline btn-sm" onclick="exportPhotos(${h.id})">导出照片</button>
+                    <button class="btn btn-primary btn-sm" onclick="exportAll(${h.id})">一键导出</button>
                 </div>
             </div>`).join('');
     } catch (e) { console.error(e); }
@@ -554,7 +551,7 @@ function exportAll(historyId) {
     window.open(API + '/export/all/' + historyId, '_blank');
 }
 
-// ── 工具函数 ──────────────────────────────────────────
+// 工具函数
 function esc(str) {
     if (!str) return '';
     const div = document.createElement('div');
@@ -562,14 +559,14 @@ function esc(str) {
     return div.innerHTML;
 }
 
-// ── 点击弹窗遮罩关闭 ──────────────────────────────────
+// 点击遮罩关闭弹窗
 document.querySelectorAll('.modal').forEach(modal => {
     modal.addEventListener('click', function(e) {
         if (e.target === modal) closeModal(modal.id);
     });
 });
 
-// ── 首页统计卡片点击导航 ──────────────────────────────
+// 首页统计卡片点击跳转
 document.getElementById('statTeachers').addEventListener('click', () => {
     document.querySelector('[data-page="teachers"]').click();
 });
@@ -580,5 +577,5 @@ document.getElementById('statHistory').addEventListener('click', () => {
     document.querySelector('[data-page="history"]').click();
 });
 
-// ── 初始化 ────────────────────────────────────────────
+// 初始化
 loadDashboard();

@@ -1,7 +1,3 @@
-"""
-监考轮排系统 - Flask后端
-面向数据科学的编程语言期末大作业
-"""
 import os
 import json
 import base64
@@ -19,7 +15,7 @@ from openpyxl.utils import get_column_letter
 app = Flask(__name__)
 DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'data.json')
 
-# ── 数据读写 ──────────────────────────────────────────────────
+# 数据读写
 
 
 def load_data():
@@ -33,7 +29,7 @@ def save_data(data):
 
 
 def get_pinyin_key(name):
-    """获取姓氏拼音首字母，用于排序"""
+    # 取姓氏拼音首字母，排序用
     if not name:
         return 'z'
     surname = name[0]
@@ -41,7 +37,7 @@ def get_pinyin_key(name):
     return py[0][0].lower() if py and py[0] else surname.lower()
 
 
-# ── 前端页面 ──────────────────────────────────────────────────
+# 前端页面
 
 
 @app.route('/')
@@ -49,12 +45,11 @@ def index():
     return render_template('index.html')
 
 
-# ── 教师管理API ───────────────────────────────────────────────
+# 教师管理
 
 
 @app.route('/api/teachers', methods=['GET'])
 def get_teachers():
-    """获取教师列表，支持筛选"""
     data = load_data()
     teachers = data.get('teachers', [])
     name = request.args.get('name', '').strip()
@@ -73,7 +68,6 @@ def get_teachers():
 
 @app.route('/api/teachers', methods=['POST'])
 def add_teacher():
-    """新增教师"""
     data = load_data()
     teacher = request.json
     if not teacher.get('name'):
@@ -93,7 +87,6 @@ def add_teacher():
 
 @app.route('/api/teachers/<int:teacher_id>', methods=['PUT'])
 def update_teacher(teacher_id):
-    """编辑教师信息"""
     data = load_data()
     teachers = data.get('teachers', [])
     for i, t in enumerate(teachers):
@@ -112,7 +105,6 @@ def update_teacher(teacher_id):
 
 @app.route('/api/teachers/<int:teacher_id>', methods=['DELETE'])
 def delete_teacher(teacher_id):
-    """删除教师"""
     data = load_data()
     teachers = data.get('teachers', [])
     data['teachers'] = [t for t in teachers if t.get('id') != teacher_id]
@@ -120,7 +112,7 @@ def delete_teacher(teacher_id):
     return jsonify({'success': True})
 
 
-# ── 考试类型管理API ─────────────────────────────────────────────
+# 考试类型管理
 
 
 @app.route('/api/exams', methods=['GET'])
@@ -169,16 +161,12 @@ def delete_exam(exam_id):
     return jsonify({'success': True})
 
 
-# ── 核心轮排逻辑API ─────────────────────────────────────────────
+# 核心轮排逻辑
 
 
 @app.route('/api/schedule/generate', methods=['POST'])
 def generate_schedule():
-    """
-    生成监考候选名单
-    请求参数: { exam_type_id: int, count: int }
-    返回: 按拼音排序的候选教师名单（从当前轮排位置开始）
-    """
+    # 生成候选名单，从当前轮排位置开始按拼音序取人
     data = load_data()
     exam_type_id = request.json.get('exam_type_id')
     count = request.json.get('count', 0)
@@ -229,21 +217,7 @@ def generate_schedule():
 
 @app.route('/api/schedule/confirm', methods=['POST'])
 def confirm_schedule():
-    """
-    确认最终监考名单，更新轮排位置
-    请求参数: {
-        exam_type_id: int,
-        exam_name: str,
-        schedule: [
-            {
-                original_id: int,    # 原排到的教师ID
-                actual_id: int,      # 实际监考教师ID
-                actual_name: str,
-                note: str            # "正常排考" / "私事请假(替换)" / "公事/提前报备请假(跳过)"
-            }
-        ]
-    }
-    """
+    # 确认排考名单，写入历史并更新轮排位置
     data = load_data()
     exam_type_id = request.json.get('exam_type_id')
     exam_name = request.json.get('exam_name', '')
@@ -278,7 +252,6 @@ def confirm_schedule():
 
 @app.route('/api/schedule/history', methods=['GET'])
 def get_history():
-    """获取排考历史"""
     data = load_data()
     exam_type_id = request.args.get('exam_type_id', '')
     history = data.get('history', [])
@@ -287,7 +260,7 @@ def get_history():
     return jsonify(sorted(history, key=lambda h: h.get('create_time', ''), reverse=True))
 
 
-# ── 轮排位置管理API ─────────────────────────────────────────────
+# 轮排位置管理
 
 
 @app.route('/api/roll-position', methods=['GET'])
@@ -309,12 +282,11 @@ def get_roll_positions():
     return jsonify(result)
 
 
-# ── 导出功能API ────────────────────────────────────────────────
+# 导出功能
 
 
 @app.route('/api/export/invigilation-list/<int:history_id>', methods=['GET'])
 def export_invigilation_list(history_id):
-    """导出监考人员名单（按附件1格式）"""
     data = load_data()
     history = next((h for h in data.get('history', []) if h.get('id') == history_id), None)
     if not history:
@@ -391,7 +363,6 @@ def export_invigilation_list(history_id):
 
 @app.route('/api/export/student-info/<int:history_id>', methods=['GET'])
 def export_student_info(history_id):
-    """导出学员信息（按附件2格式，用于培训导入）"""
     data = load_data()
     history = next((h for h in data.get('history', []) if h.get('id') == history_id), None)
     if not history:
@@ -455,7 +426,6 @@ def export_student_info(history_id):
 
 @app.route('/api/export/photos/<int:history_id>', methods=['GET'])
 def export_photos(history_id):
-    """导出监考教师照片ZIP（以身份证号命名）"""
     data = load_data()
     history = next((h for h in data.get('history', []) if h.get('id') == history_id), None)
     if not history:
@@ -505,7 +475,6 @@ def export_photos(history_id):
 
 @app.route('/api/export/all/<int:history_id>', methods=['GET'])
 def export_all(history_id):
-    """一键导出所有材料（监考名单+学员信息+照片ZIP打包）"""
     data = load_data()
     history = next((h for h in data.get('history', []) if h.get('id') == history_id), None)
     if not history:
@@ -558,7 +527,6 @@ def export_all(history_id):
 
 
 def _build_invigilation_workbook(data, history):
-    """构建监考名单工作簿"""
     wb = Workbook()
     ws = wb.active
     ws.title = '监考人员信息表'
@@ -602,7 +570,6 @@ def _build_invigilation_workbook(data, history):
 
 
 def _build_student_workbook(data, history):
-    """构建学员信息工作簿"""
     wb = Workbook()
     ws = wb.active
     ws.title = '学员信息'
@@ -638,7 +605,7 @@ def _build_student_workbook(data, history):
     return wb
 
 
-# ── 获取院系列表 ───────────────────────────────────────────────
+# 获取院系列表
 
 
 @app.route('/api/departments', methods=['GET'])
@@ -649,8 +616,8 @@ def get_departments():
     return jsonify(departments)
 
 
-# ── 启动 ─────────────────────────────────────────────────────
+# 启动
 
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    app.run(debug=True, host='127.0.0.1', port=5000)
